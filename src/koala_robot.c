@@ -37,6 +37,7 @@
 #include "koala.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <errno.h>
 
@@ -100,8 +101,16 @@ int koala_robot_init( void )
   char version;
   int rc;
 
+	const char *port_name;
+
+	// serial device: KOALA_PORT environment variable (e.g. the pty of
+	// tools/koala_sim.py) or the robot's default KOALA_SERIAL_PORT_NAME
+	port_name=getenv(KOALA_PORT_ENV);
+	if ((port_name==NULL) || (port_name[0]=='\0'))
+		port_name=KOALA_SERIAL_PORT_NAME;
+
 	// open serial port port for communicating with the robot
-	if ((koala_rs232=koala_rs232_open(KOALA_SERIAL_PORT_NAME,KOALA_SERIAL_PORT_BAUDRATE))== NULL)
+	if ((koala_rs232=koala_rs232_open(port_name,KOALA_SERIAL_PORT_BAUDRATE))== NULL)
 	{
 		  //printf("\n  libkoala ERROR: could not open serial port!\n\n");
 			return -1;

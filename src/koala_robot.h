@@ -43,6 +43,7 @@
  */
 
 #define KOALA_SERIAL_PORT_NAME "/dev/ttyS1"
+#define KOALA_PORT_ENV "KOALA_PORT" // environment variable overriding KOALA_SERIAL_PORT_NAME
 #define KOALA_SERIAL_PORT_BAUDRATE B115200
 
 #define KOALA_MAX_BUFFER 1024 // max input/output buffer for sending/receiving data
