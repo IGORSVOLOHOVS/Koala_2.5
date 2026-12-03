@@ -18,12 +18,10 @@ The requirements specification reverse-engineered from the code is [SPEC.md](../
 - Last change to C sources: `fc06d99`, 2023-02-14 (`examples/koala_auto_mode_test.c`).
   The library sources `src/*.c` have not changed since the upload in `98dbb69`,
   2023-02-10. Last Makefile change: `10b1006`, 2023-07-18 (`git log`).
-- Tests: no automated tests. `examples/koala_test.c` is an interactive program that
-  exercises the library on the robot; it is not a test suite.
-- CI: none (no workflow files in `git ls-files`).
+- Tests: `tools/test_koala_sim.py` (unit tests of the virtual robot) and `make demo`,
+  which runs `examples/koala_test` against the virtual robot and checks its output.
+- CI: `.github/workflows/ci.yml` (ubuntu: `make`, simulator tests, `make demo`).
 - Unfinished:
-  - `examples/koala_auto_mode_test.c` as committed cannot be compiled (see Known
-    limitations); its prebuilt binary was deleted in `10b1006`.
   - `test_sound()` in `examples/koala_test.c:539-542` is an empty stub.
   - Most of `examples/koala_example.c` (battery, US, GPS, I2C, PID, accelerometer
     demos, lines 92-244) is commented out.
@@ -41,12 +39,14 @@ The requirements specification reverse-engineered from the code is [SPEC.md](../
 | `src/Makefile` | Builds `libkoala.so.1.0` and `libkoala.a` into `build-x86/`, installs into `/usr` |
 | `src/Doxyfile`, `src/kteamdoxy.css` | Doxygen configuration (output to `../doc`, not committed) |
 | `src/robot` | Text fragment of a different, I2C-register based API; not compiled (no `.c` suffix) |
-| `build-x86/` | Committed build output: headers (identical to `src/*.h`), `libkoala.a`, `libkoala.so.1.0`, symlink `libkoala.so` |
+| `build-x86/` | Build output of `make` (not tracked): headers, `libkoala.a`, `libkoala.so.1.0`, symlink `libkoala.so` |
 | `examples/koala_test.c` | Interactive menu program covering every library command |
 | `examples/koala_example.c` | Magnetometer calibration and compass heading control |
-| `examples/koala_auto_mode_test.c` | Auto-monitoring printout, refactored by the owner; does not compile |
+| `examples/koala_auto_mode_test.c` | Auto-monitoring printout, refactored by the owner |
 | `examples/Makefile` | Builds the three examples against `../build-x86` |
-| `examples/koala_example`, `examples/koala_test` | Committed x86-64 Linux binaries |
+| `tools/koala_sim.py` | Virtual Koala 2.5 controller on a pty (synthetic sensor data) |
+| `tools/koala_demo.py` | Runs `examples/koala_test` against the simulator (`make demo`) |
+| `Makefile` | `make`, `make demo`, `make demo-interactive`, `make test`, `make clean` |
 | `Koala2.5 User Manual 1.3.pdf` | K-Team user manual, revision 1.3 |
 | `Koala2.5 User Manual 1.3(EDIT).docx` | Word copy of the same manual, last modified by the owner (what was edited is not recorded) |
 
@@ -105,18 +105,17 @@ make              # koala_example koala_test koala_auto_mode_test (examples/Make
 make clean        # examples/Makefile:64-66
 ```
 
-As committed, `make` in `examples/` stops at `koala_auto_mode_test` (see Known
-limitations). Running an example needs the robot's serial device and a way for the
-loader to find `libkoala.so`; the repository's route is `sudo make install`
-(commit `10b1006`, "sudo make install - add lib to path enviroment").
+Running an example needs the robot's serial device (or the simulator, see
+`make demo` in the top-level README) and a way for the loader to find
+`libkoala.so`: `sudo make install` or `LD_LIBRARY_PATH=../build-x86/lib`.
 
 Run (on the robot, from `examples/`): `./koala_test`, `./koala_example`.
 
 ## Configuration
 
-There are no environment variables and no configuration files (`getenv` and `fopen`
-do not occur in `src/` or `examples/`). Everything is set at compile time or on the
-command line.
+`KOALA_PORT` (environment) or `--port <device>` / `-p <device>` (command line, parsed
+by `koala_init()`) selects the serial device; without them the library opens
+`KOALA_SERIAL_PORT_NAME` (`/dev/ttyS1`) as before. There are no configuration files.
 
 | Name | Where | Meaning | Default |
 |---|---|---|---|
@@ -181,13 +180,8 @@ mock serial device.
 
 ## Known limitations
 
-- `examples/koala_auto_mode_test.c` does not compile: the macro on line 13 declares a
-  default argument (`error_return = -1`), which C does not allow (checked: the
-  preprocessor reports "expected comma in macro parameter list"); `version` and
-  `revision` used on lines 173-179 are not declared (by reading; the declaration
-  `char revision, version;` was removed in `fc06d99`; the macro was added in
-  `8258133`). The same file also passes an `int` to `%6.1f` (lines 47-53, 85-89),
-  labels position as "Motor current" (line 123) and comments "wait 10 seconds" over `usleep(10000)`, which is 10 ms (lines 228-229).
+- `examples/koala_auto_mode_test.c` labels position as "Motor current" and comments
+  "wait 10 seconds" over `usleep(10000)`, which is 10 ms.
 - `process_param()` returns success when a reply has fewer values than requested; the
   rest of the caller's array is left unchanged (`src/koala_robot.c:61-80`).
 - `koala_get_firmware_version_revision()` does a single raw `read()` of 7 bytes and
@@ -213,13 +207,9 @@ mock serial device.
   in mA (`src/koala_robot.c:548`) against 0.1 A, default 10 = 1 A in the manual
   ("J" command); AD range 0-1024 (`src/koala_robot.c:902`) against 0-1023.
 - The manual describes `template/` and `doc/` directories, a top-level
-  `make examples` and installation in `/usr/local/lib`; this repository has no
-  top-level Makefile, no `template/`, no `doc/`, and installs into `/usr`
+  `make examples` and installation in `/usr/local/lib`; this repository's
+  top-level Makefile only wraps `src/` and `examples/` and the demo; it has no `template/`, no `doc/`, and installs into `/usr`
   (`src/Makefile:7`).
-- Build output is committed although `.gitignore:15,26` lists `*.so` and `*.a`.
-  `build-x86/lib/libkoala.so` is a git symbolic link (mode 120000); on a checkout
-  without symlink support it is a 15-byte text file.
-- `examples/.goutputstream-JN8QBX` is an empty tracked file.
 - There is no LICENSE file (an MIT licence was added in `0ccfd2a` and removed in
   `d6fa511`); the sources state LGPL 2.1 or later. The refactored
   `examples/koala_auto_mode_test.c` no longer carries the K-Team header.

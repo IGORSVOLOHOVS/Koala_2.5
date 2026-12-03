@@ -34,7 +34,10 @@
 #ifndef __koala_serial__
 #define __koala_serial__
 
-#include <termio.h>
+#include <termios.h> // POSIX; <termio.h> is gone from current glibc
+#include <sys/ioctl.h> // was pulled in by <termio.h>
+#include <sys/select.h>
+#include <unistd.h>
 
 typedef struct koala_rs232_s {
   

@@ -43,15 +43,16 @@
 /* ---- Private Constants and Types -------------------------------------- */
 static int koala_init_done = 0;
 
-// long options: --version , --debug
+// long options: --version , --debug , --port <device>
 struct option opts[] = {   
   { "debug" ,   0 , 0 , 'd' } ,
+  { "port" ,    1 , 0 , 'p' } ,
   { "version" , 0 , 0 , 'v' } ,
   { NULL      ,    0 , 0 , 0    }
 };
 
 
-char short_opts[] = "d:v"; // -v  -d
+char short_opts[] = "d:vp:"; // -v  -d  -p <device>
 
 /* ---- Internal Functions ----------------------------------------------- */
 
@@ -88,6 +89,11 @@ int koala_init( int argc , char * argv[] )
         /* --koala-version */
         case 'v':
       	   printf("libkoala v%u.%u [%s]\n" ,KOALA_VERSION ,KOALA_REVISION , __DATE__ );
+          break;
+
+        /* --port <device>: serial device instead of KOALA_SERIAL_PORT_NAME */
+        case 'p':
+          setenv( KOALA_PORT_ENV , optarg , 1 );
           break;
 
         default:

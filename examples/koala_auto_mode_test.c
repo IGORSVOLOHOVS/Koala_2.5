@@ -9,8 +9,8 @@
 // Parametrs:
 // 1) text - error message
 // 2) error - koala function result
-// 3) error_return - error id(is not neccesary). By default error_return = -1
-#define IF_ERROR(text, error, error_return = -1) \
+// 3) error_return - value returned by main on error
+#define IF_ERROR(text, error, error_return)      \
 	{                                            \
 		if (error < 0)                           \
 		{                                        \
@@ -44,7 +44,8 @@ void PrintUSsensor(const koala_auto_data_t *data)
 // print to console accelerometer data
 void PrintAccelerometerValue(const koala_auto_data_t *data)
 {
-	int dmean = 0, dval = 0, i = 0;
+	double dmean = 0, dval = 0;
+	int i = 0;
 	printf("\nAcceleration sensor [g]\n       new data                                                      old data    average\naxis X: ");
 
 	for (i = 0; i < KOALA_ACCEL_VALUES_NUMBER; i += 3)
@@ -82,7 +83,8 @@ void PrintAccelerometerValue(const koala_auto_data_t *data)
 void PrintGyroscopeValue(const koala_auto_data_t *data)
 {
 	printf("\ngyro sensor [deg/s]\n       new data                                                      old data    average\ngyro X: ");
-	int dmean = 0, dval = 0, i = 0;
+	double dmean = 0, dval = 0;
+	int i = 0;
 	for (i = 0; i < KOALA_GYRO_VALUES_NUMBER; i += 3)
 	{
 		dval = data->gyro[i] * KOALA_GYRO_DEG_S;
@@ -159,6 +161,7 @@ int main(int argc, char *argv[])
 {
 	// Helpers
 	int error = 0;		   // check error if rc < 0 ---> error
+	char version, revision; // robot firmware version and revision
 	unsigned int bit_conf; // bit configuration for koala_configure_auto_monitoring_mode
 
 	// Receiving automatic data from the world

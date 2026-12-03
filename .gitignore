@@ -39,3 +39,11 @@
 *.su
 *.cyclo
 *.map
+
+# Build output and example binaries (make / make demo)
+build-x86/
+examples/koala_example
+examples/koala_test
+examples/koala_auto_mode_test
+.goutputstream-*
+__pycache__/

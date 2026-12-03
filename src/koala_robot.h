@@ -43,6 +43,7 @@
  */
 
 #define KOALA_SERIAL_PORT_NAME "/dev/ttyS1"
+#define KOALA_PORT_ENV "KOALA_PORT" // environment variable overriding KOALA_SERIAL_PORT_NAME
 #define KOALA_SERIAL_PORT_BAUDRATE B115200
 
 #define KOALA_MAX_BUFFER 1024 // max input/output buffer for sending/receiving data
@@ -216,6 +217,7 @@ extern int koala_robot_release( void );
 extern int koala_sendcommand(char *command,int write_len);
 extern int koala_getcommand(char *command,int read_len);
 extern int koala_getcommand_line(char *command);
+extern int koala_getcommand_line_nowait(char *command);
 
 // "High level" function that let user to simply retrieve various informations from the robot
 extern int koala_get_firmware_version_revision(char *version,char *revision);
