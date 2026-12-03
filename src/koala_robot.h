@@ -217,6 +217,7 @@ extern int koala_robot_release( void );
 extern int koala_sendcommand(char *command,int write_len);
 extern int koala_getcommand(char *command,int read_len);
 extern int koala_getcommand_line(char *command);
+extern int koala_getcommand_line_nowait(char *command);
 
 // "High level" function that let user to simply retrieve various informations from the robot
 extern int koala_get_firmware_version_revision(char *version,char *revision);
