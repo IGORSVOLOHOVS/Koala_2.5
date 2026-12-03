@@ -44,7 +44,7 @@
 #include <stdlib.h>
 #include <fcntl.h>
 #include <sys/stat.h>
-#include <termio.h>
+#include <termios.h> // POSIX; <termio.h> is gone from current glibc
 
 #define LineLength 256
 

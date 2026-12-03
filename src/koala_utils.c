@@ -35,7 +35,7 @@
 /* ---- Include Files ---------------------------------------------------- */
 
 #include <stdio.h>
-#include <termio.h>
+#include <termios.h> // POSIX; <termio.h> is gone from current glibc
 #include <unistd.h>
 
 #include "koala_utils.h"
