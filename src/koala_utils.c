@@ -36,6 +36,7 @@
 
 #include <stdio.h>
 #include <termios.h> // POSIX; <termio.h> is gone from current glibc
+#include <sys/ioctl.h> // was pulled in by <termio.h>
 #include <unistd.h>
 
 #include "koala_utils.h"
